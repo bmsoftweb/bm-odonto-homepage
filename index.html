@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BM-Odonto · Gestão para clínicas odontológicas</title>
+<meta name="description" content="Agenda, prontuário, odontograma 3D, documentos, financeiro, estoque e esterilização numa só tela. Comece grátis.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d9488'/%3E%3Cpath d='M11 7c-3 0-5 2.2-5 5.4 0 2.6 1 4.4 1.8 6.6.7 2 1 6.2 2.6 6.2 1.7 0 1.6-4.6 3.2-6 .8-.7 2-.7 2.8 0 1.6 1.4 1.5 6 3.2 6 1.6 0 1.9-4.2 2.6-6.2.8-2.2 1.8-4 1.8-6.6C24 9.2 22 7 19 7c-1.5 0-2.4.7-3 .7S12.5 7 11 7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfaf8; --bg2:#f1f5f4; --card:#fff; --ink:#1c1917; --mut:#57534e; --line:rgba(120,113,108,.18);
+  --teal:#0d9488; --teal2:#0f766e; --tealbg:#ccfbf1; --amber:#d97706; --shadow:0 10px 30px -12px rgba(15,118,110,.25);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14161b; --bg2:#1b1e25; --card:#20242c; --ink:#f5f5f4; --mut:#a8a29e; --line:rgba(168,162,158,.16);
+  --teal:#2dd4bf; --teal2:#14b8a6; --tealbg:rgba(45,212,191,.12); --amber:#fbbf24; --shadow:0 10px 30px -12px rgba(0,0,0,.6);
+}}
+:root[data-theme="dark"]{
+  --bg:#14161b; --bg2:#1b1e25; --card:#20242c; --ink:#f5f5f4; --mut:#a8a29e; --line:rgba(168,162,158,.16);
+  --teal:#2dd4bf; --teal2:#14b8a6; --tealbg:rgba(45,212,191,.12); --amber:#fbbf24; --shadow:0 10px 30px -12px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;transition:.15s}
+.btn-p{background:var(--teal);color:#fff}
+.btn-p:hover{background:var(--teal2)}
+.btn-s{border:1px solid var(--line);background:var(--card)}
+.btn-s:hover{border-color:var(--teal)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal2);background:var(--tealbg);padding:5px 10px;border-radius:99px}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.03em;font-weight:800}
+h2{font-size:clamp(26px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:800}
+h3{font-size:18px;font-weight:700}
+.mut{color:var(--mut)}
+section{padding:84px 0}
+.center{text-align:center}
+.lead{font-size:18px;max-width:620px}
+
+/* topo */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Jost",sans-serif;font-weight:700;font-size:21px;letter-spacing:.01em}
+.logo b{color:#2563eb;font-weight:inherit}
+:root[data-theme="dark"] .logo b{color:#60a5fa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo b{color:#60a5fa}}
+.logo svg{width:32px;height:32px}
+nav{display:flex;gap:22px;margin-left:auto;font-size:14px;font-weight:600;color:var(--mut)}
+nav a:hover{color:var(--teal)}
+header .btn{padding:9px 16px;font-size:14px}
+@media (max-width:760px){nav{display:none}header .btn-s{display:none}header .wrap>.btn-p{margin-left:auto}}
+
+/* hero */
+.hero{padding:72px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero .lead{margin:20px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.selos{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;font-size:13px;color:var(--mut);font-weight:600}
+.selos span::before{content:"✓ ";color:var(--teal)}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+
+/* mockup do app */
+.app{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+/* vídeo pequeno do odontograma 3D, flutuando no canto do painel */
+.vitrine{position:relative;padding-bottom:48px}
+.mini3d{position:absolute;right:-24px;bottom:0;width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px -14px rgba(15,23,42,.35)}
+.mini3d video{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:9px;background:#f5f5f4}
+.mini3d span{position:absolute;left:14px;top:14px;font-size:11px;font-weight:700;color:var(--teal2);background:var(--tealbg);padding:3px 8px;border-radius:99px}
+@media (max-width:900px){.mini3d{right:8px;width:190px}}
+.app-bar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.app-bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.app-body{display:grid;grid-template-columns:120px 1fr;min-height:330px}
+.app-side{background:var(--bg2);padding:14px 10px;display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:600;color:var(--mut)}
+.app-side b{display:block;padding:6px 8px;border-radius:6px}
+.app-side b.on{background:var(--tealbg);color:var(--teal2)}
+.app-main{padding:16px;display:flex;flex-direction:column;gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi small{font-size:10px;color:var(--mut);display:block}
+.kpi strong{font-size:17px}
+.agenda{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.ev{display:flex;gap:8px;align-items:center;font-size:12px;padding:6px 8px;border-radius:6px;border-left:3px solid}
+.ev span{color:var(--mut);font-variant-numeric:tabular-nums;width:38px}
+.e1{border-color:#0d9488;background:rgba(13,148,136,.08)}
+.e2{border-color:#7c3aed;background:rgba(124,58,237,.08)}
+.e3{border-color:#d97706;background:rgba(217,119,6,.08)}
+.e4{border-color:#dc2626;background:rgba(220,38,38,.07)}
+@media (max-width:520px){.app-body{grid-template-columns:1fr}.app-side{display:none}}
+
+/* faixa de números */
+.faixa{border-block:1px solid var(--line);background:var(--bg2);padding:28px 0}
+.faixa .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center}
+.faixa strong{display:block;font-size:26px;color:var(--teal)}
+.faixa small{color:var(--mut);font-size:13px}
+@media (max-width:700px){.faixa .wrap{grid-template-columns:repeat(2,1fr)}}
+
+/* diferenciais */
+.dif{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;gap:18px;margin-top:44px}
+.video3d{width:100%;aspect-ratio:3/2;border-radius:10px;background:#f5f5f4;display:block;object-fit:cover}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card .ic{width:44px;height:44px;border-radius:11px;background:var(--tealbg);color:var(--teal2);display:grid;place-items:center;margin-bottom:14px}
+.card .ic svg{width:22px;height:22px}
+.card p{color:var(--mut);font-size:15px;margin-top:6px}
+.card.big{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.novo{font-size:11px;font-weight:700;color:var(--amber);margin-left:6px;text-transform:uppercase;letter-spacing:.05em}
+@media (max-width:900px){.dif{grid-template-columns:1fr 1fr}.card.big{grid-column:span 2}}
+@media (max-width:620px){.dif{grid-template-columns:1fr}.card.big{grid-column:auto;grid-template-columns:1fr}}
+
+/* chat IA */
+.chat{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.q{align-self:flex-end;background:var(--teal);color:#fff;padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:90%}
+.tb{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tb div{display:flex;justify-content:space-between;padding:6px 10px;border-top:1px solid var(--line)}
+.tb div:first-child{border-top:0;background:var(--bg2);font-weight:700;font-size:11px;color:var(--mut)}
+.tb b{font-variant-numeric:tabular-nums;font-weight:600}
+
+/* perfis */
+.perfis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.perfis ul{list-style:none;padding:0;margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--mut)}
+.perfis li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin-right:10px;vertical-align:middle}
+@media (max-width:820px){.perfis{grid-template-columns:1fr}}
+
+/* tudo incluído */
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:36px}
+.mod{display:flex;gap:10px;align-items:flex-start;padding:16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.mod b{display:block;font-size:15px}
+.mod span{color:var(--mut)}
+@media (max-width:900px){.mods{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.mods{grid-template-columns:1fr}}
+
+/* planos */
+#planos{background:var(--bg2);border-block:1px solid var(--line)}
+.planos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px;align-items:stretch}
+.plano{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column}
+.plano.dest{border:2px solid var(--teal);box-shadow:var(--shadow);position:relative}
+.plano.dest::before{content:"Mais indicado";position:absolute;top:-12px;left:28px;background:var(--teal);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.preco{font-size:34px;font-weight:800;margin:14px 0 2px;letter-spacing:-.02em}
+.preco small{font-size:15px;color:var(--mut);font-weight:600}
+.plano ul{list-style:none;padding:0;margin:20px 0 26px;display:flex;flex-direction:column;gap:9px;font-size:14.5px;flex:1}
+.plano li{padding-left:24px;position:relative}
+.plano li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:800}
+.plano li.sub{font-weight:700;padding-left:0}
+.plano li.sub::before{content:none}
+.plano .btn{justify-content:center}
+@media (max-width:900px){.planos{grid-template-columns:1fr;max-width:460px;margin-inline:auto}}
+
+/* faq */
+.faq{max-width:760px;margin:36px auto 0;display:flex;flex-direction:column;gap:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--teal);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--mut);margin-top:10px;font-size:15px}
+
+/* final */
+.final{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-radius:20px;padding:56px 32px;text-align:center}
+.final p{opacity:.9;margin:12px auto 26px;max-width:520px}
+.final .btn-p{background:#fff;color:#0f766e}
+footer{padding:32px 0 40px;color:var(--mut);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* cadastro (janela) */
+dialog.cad{margin:auto;border:0;padding:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+dialog.cad::backdrop{background:rgba(20,22,27,.55);backdrop-filter:blur(3px)}
+.cad-in{padding:28px;position:relative}
+.cad-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--mut);font-size:22px;cursor:pointer}
+.cad-x:hover{background:var(--bg2);color:var(--ink)}
+.cad h3{font-size:24px;font-weight:800;letter-spacing:-.02em;padding-right:30px}
+.planos-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 6px}
+.planos-mini button{font:inherit;font-size:13px;font-weight:700;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer}
+.planos-mini button[aria-pressed="true"]{border-color:var(--teal);background:var(--tealbg);color:var(--teal2)}
+.plano-det{font-size:12.5px;color:var(--mut);min-height:18px}
+.cad form{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.cad label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+/* campos no padrão BMsoft: moldura de 1px, barra de 2px à esquerda (âmbar obrigatório), foco com moldura de 2px na cor da barra */
+.cad input{--campo-cor:#10b981;font:inherit;font-size:14px;font-weight:500;color:var(--ink);padding:10px 12px;border:1px solid rgba(120,113,108,.12);border-left:2px solid var(--campo-cor);border-radius:.375rem;background:rgba(59,130,246,.03);outline:none;width:100%;text-transform:none;letter-spacing:0}
+.cad input:required{--campo-cor:#eab308}
+.cad input:focus{border-color:var(--campo-cor);box-shadow:inset 0 1px 0 var(--campo-cor),inset -1px 0 0 var(--campo-cor),inset 0 -1px 0 var(--campo-cor);background-image:linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))}
+.cad input::placeholder{color:#a8a29e;font-weight:400}
+.cad .btn{justify-content:center;border:0;cursor:pointer;font-family:inherit;margin-top:4px}
+.cad .btn:disabled{opacity:.6;cursor:wait}
+.cad-aviso{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--tealbg);color:var(--teal2);font-size:12.5px;font-weight:600}
+.cad-ok{text-align:center;padding:8px 0}
+.cad-ok p{color:var(--mut);margin-top:10px;font-size:15px}
+.cad-ok a{color:var(--amber);font-weight:700;font-size:13px;word-break:break-all}
+.erro{position:fixed;right:16px;bottom:16px;z-index:1000;display:flex;gap:10px;align-items:flex-start;max-width:min(360px,calc(100vw - 32px));padding:12px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;font-weight:600;box-shadow:0 12px 30px -10px rgba(0,0,0,.3)}
+.erro[hidden]{display:none}
+.erro button{border:0;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+:root[data-theme="dark"] .cad input{background:#2b2e38}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cad input{background:#2b2e38}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0d9488"/><path d="M11 7c-3 0-5 2.2-5 5.4 0 2.6 1 4.4 1.8 6.6.7 2 1 6.2 2.6 6.2 1.7 0 1.6-4.6 3.2-6 .8-.7 2-.7 2.8 0 1.6 1.4 1.5 6 3.2 6 1.6 0 1.9-4.2 2.6-6.2.8-2.2 1.8-4 1.8-6.6C24 9.2 22 7 19 7c-1.5 0-2.4.7-3 .7S12.5 7 11 7z" fill="#fff"/></svg><span><b>BM</b>-Odonto</span></a>
+    <nav>
+      <a href="#diferenciais">Diferenciais</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn btn-s" href="https://odonto.bmsoft.com.br/">Entrar</a>
+    <a class="btn btn-p" href="#cadastro" data-plano="free">Começar grátis</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Gestão para clínicas odontológicas</span>
+      <h1 style="margin-top:16px">Sua clínica inteira <em>numa tela só</em>, do agendamento à esterilização.</h1>
+      <p class="lead mut">Agenda, prontuário, odontograma 3D, receitas, financeiro, estoque e controle da autoclave.
+        Use de graça por 60 dias, sem cartão, e escolha o plano quando a clínica já estiver rodando nele.</p>
+      <div class="cta">
+        <a class="btn btn-p" href="#cadastro" data-plano="free">Criar conta grátis →</a>
+        <a class="btn btn-s" href="#diferenciais">Ver o que ele faz</a>
+      </div>
+      <div class="selos"><span>60 dias grátis</span><span>Sem cartão de crédito</span><span>Direto no navegador</span></div>
+    </div>
+
+    <div class="vitrine">
+    <div class="app" aria-label="Ilustração do painel do BM-Odonto">
+      <div class="app-bar"><i></i><i></i><i></i></div>
+      <div class="app-body">
+        <div class="app-side">
+          <b class="on">Painel</b><b>Agenda</b><b>Pacientes</b><b>Contas a receber</b><b>Materiais</b><b>Esterilização</b><b>Consultas por IA</b>
+        </div>
+        <div class="app-main">
+          <div class="kpis">
+            <div class="kpi"><small>Consultas hoje</small><strong>14</strong></div>
+            <div class="kpi"><small>Faturado no mês</small><strong>48.320,00</strong></div>
+            <div class="kpi"><small>Estoque baixo</small><strong style="color:var(--amber)">3</strong></div>
+          </div>
+          <div class="agenda">
+            <div class="ev e1"><span>08:00</span>Ana Souza · Limpeza</div>
+            <div class="ev e2"><span>09:00</span>Bruno Lima · Canal 36</div>
+            <div class="ev e1"><span>10:30</span>Carla Dias · Avaliação</div>
+            <div class="ev e4"><span>12:00</span>Bloqueado · Almoço</div>
+            <div class="ev e3"><span>14:00</span>Diego Rocha · Implante 46</div>
+            <div class="ev e2"><span>15:30</span>Elisa Prado · Clareamento</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mini3d">
+      <video src="midia/odontograma-3d.mp4" poster="midia/odontograma-3d.jpg" autoplay muted loop playsinline
+        aria-label="Odontograma 3D do BM-Odonto girando"></video>
+      <span>Odontograma 3D</span>
+    </div>
+    </div>
+  </div>
+</section>
+
+<div class="faixa">
+  <div class="wrap">
+    <div><strong>60 dias</strong><small>grátis para começar</small></div>
+    <div><strong>3D</strong><small>odontograma que gira e dá zoom</small></div>
+    <div><strong>RDC 1.002</strong><small>esterilização registrada</small></div>
+    <div><strong>1 tela</strong><small>para toda a rotina da clínica</small></div>
+  </div>
+</div>
+
+<section id="diferenciais">
+  <div class="wrap">
+    <div class="center">
+      <span class="tag">Diferenciais</span>
+      <h2 style="margin-top:14px">O que você não encontra nos outros sistemas</h2>
+      <p class="lead mut" style="margin:14px auto 0">Agenda e prontuário todo sistema tem. O BM-Odonto vai além nas partes que dão trabalho no dia a dia.</p>
+    </div>
+
+    <div class="dif">
+      <div class="card big">
+        <div>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-5 3.6L16.8 20 12 16.3 7.2 20 9 13.6 4 10l6.1-1.2z"/></svg></div>
+          <h3>Pergunte aos seus dados<span class="novo">IA</span></h3>
+          <p>Escreva em português o que quer saber e veja a resposta numa tabela. Sem relatório pronto, sem planilha, sem esperar o suporte.</p>
+        </div>
+        <div class="chat">
+          <div class="q">Quanto cada dentista faturou em outubro?</div>
+          <div class="tb">
+            <div><span>Dentista</span><span>Faturado</span></div>
+            <div>Dra. Marina<b>21.450,00</b></div>
+            <div>Dr. Paulo<b>15.980,00</b></div>
+            <div>Dra. Júlia<b>10.890,00</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card big">
+        <video class="video3d" src="midia/odontograma-3d.mp4" poster="midia/odontograma-3d.jpg" autoplay muted loop playsinline
+          aria-label="Odontograma 3D do BM-Odonto girando, com restaurações, canal, implante e cárie marcados nas faces dos dentes"></video>
+        <div>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg></div>
+          <h3>Odontograma 3D</h3>
+          <p>Arcadas que giram e dão zoom. Clique no dente e marque cada face (vestibular, lingual, mesial, distal, oclusal) com a cor da condição: restauração, canal, implante, cárie, coroa e o que mais o tratamento pedir.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Esterilização conforme a Anvisa</h3>
+        <p>Cada carga da autoclave registrada (lote, ciclo, Bowie &amp; Dick, indicadores) e etiqueta do pacote na térmica ou em folha A4, como pede a RDC 1.002/2025.</p>
+      </div>
+
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg></div>
+        <h3>Estoque incluído</h3>
+        <p>Entradas, saídas e aviso de material abaixo do mínimo no painel. Em outros sistemas é raro ou só no plano mais caro.</p>
+      </div>
+
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
+        <h3>Documentos em segundos</h3>
+        <p>Receita de controle especial em 2 vias, atestado com CID, pedido de exame, laudo e encaminhamento com o cabeçalho e o logo da clínica.</p>
+      </div>
+
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3>Várias clínicas, um cadastro</h3>
+        <p>Abriu outra unidade? Pacientes, dentistas e procedimentos são da rede; agenda e caixa ficam separados por clínica.</p>
+      </div>
+
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3>60 dias grátis, não 7</h3>
+        <p>Tempo de verdade para cadastrar pacientes, rodar a agenda e ver o retorno antes de pagar. Sem cartão de crédito.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="center">
+      <span class="tag">Para cada pessoa da clínica</span>
+      <h2 style="margin-top:14px">Cada um no seu papel, todos na mesma tela</h2>
+    </div>
+    <div class="perfis">
+      <div class="card"><h3>Dentista</h3><ul>
+        <li>Prontuário com a linha do tempo do paciente</li><li>Odontograma 3D e plano de tratamento</li><li>Receitas e atestados prontos para imprimir</li><li>Só você abre os seus atendimentos</li></ul></div>
+      <div class="card"><h3>Recepção</h3><ul>
+        <li>Agenda com a cor de cada dentista</li><li>Arraste para remarcar</li><li>Cadastro rápido com nome e celular</li><li>Horários bloqueados protegidos</li></ul></div>
+      <div class="card"><h3>Gestor</h3><ul>
+        <li>Painel do dia e do mês</li><li>Contas a pagar e receber, parcelas e recorrências</li><li>Quem está devendo, num clique</li><li>Perguntas livres aos dados com IA</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="recursos" style="padding-top:0">
+  <div class="wrap">
+    <div class="center">
+      <span class="tag">Recursos</span>
+      <h2 style="margin-top:14px">Tudo o que a rotina pede</h2>
+    </div>
+    <div class="mods">
+      <div class="mod"><div><b>Agenda</b><span>Semana, mês ou lista, com bloqueios</span></div></div>
+      <div class="mod"><div><b>Atendimento</b><span>Anamnese, procedimentos, anexos e evolução</span></div></div>
+      <div class="mod"><div><b>Prontuário</b><span>Alertas, saldo, extrato e histórico</span></div></div>
+      <div class="mod"><div><b>Planos de tratamento</b><span>Aprovação e impressão em A4</span></div></div>
+      <div class="mod"><div><b>Contas a receber</b><span>Parcelado, recorrente, juros e desconto</span></div></div>
+      <div class="mod"><div><b>Contas a pagar</b><span>Previsão ou valor real</span></div></div>
+      <div class="mod"><div><b>Saldos devedores</b><span>Quem deve e quanto</span></div></div>
+      <div class="mod"><div><b>Materiais</b><span>Entradas, saídas e mínimo</span></div></div>
+      <div class="mod"><div><b>Esterilização</b><span>Cargas, lotes e etiquetas</span></div></div>
+      <div class="mod"><div><b>Modelos de documento</b><span>Textos com o nome do paciente</span></div></div>
+      <div class="mod"><div><b>Corpo clínico</b><span>Horários de cada dentista</span></div></div>
+      <div class="mod"><div><b>Usuários</b><span>Acesso por perfil e por clínica</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="planos">
+  <div class="wrap">
+    <div class="center">
+      <span class="tag">Planos</span>
+      <h2 style="margin-top:14px">Comece grátis. Cresça quando quiser.</h2>
+      <p class="lead mut" style="margin:14px auto 0">Sem fidelidade. Troque de plano a qualquer momento e seus dados vão junto.</p>
+    </div>
+    <div class="planos">
+      <div class="plano">
+        <h3>Free</h3>
+        <p class="mut" style="font-size:14px">Para conhecer o sistema com calma.</p>
+        <div class="preco">R$ 0 <small>por 60 dias</small></div>
+        <ul>
+          <li>1 dentista</li>
+          <li>Agenda e pacientes</li>
+          <li>Prontuário e atendimento</li>
+          <li>Odontograma 3D</li>
+          <li>Planos de tratamento</li>
+          <li>Receitas, atestados e documentos</li>
+        </ul>
+        <a class="btn btn-s" href="#cadastro" data-plano="free">Criar conta grátis</a>
+      </div>
+      <div class="plano dest">
+        <h3>Dentista</h3>
+        <p class="mut" style="font-size:14px">Para o consultório com gestão completa.</p>
+        <div class="preco">R$ 99,90 <small>/mês</small></div>
+        <ul>
+          <li class="sub">Tudo do Free, mais:</li>
+          <li>Contas a pagar e a receber</li>
+          <li>Saldos devedores</li>
+          <li>Estoque de materiais</li>
+          <li>Esterilização e etiquetas</li>
+          <li>Consultas por IA</li>
+        </ul>
+        <a class="btn btn-p" href="#cadastro" data-plano="dentista">Assinar o Dentista</a>
+      </div>
+      <div class="plano">
+        <h3>Consultório</h3>
+        <p class="mut" style="font-size:14px">Para clínicas com equipe e mais de uma unidade.</p>
+        <div class="preco">R$ 199,90 <small>/mês</small></div>
+        <ul>
+          <li class="sub">Tudo do Dentista, mais:</li>
+          <li>Vários dentistas</li>
+          <li>Usuários com permissões</li>
+          <li>Várias clínicas na mesma rede</li>
+          <li>Cadastro de funcionários</li>
+          <li>Painel por clínica</li>
+        </ul>
+        <a class="btn btn-s" href="#cadastro" data-plano="consultorio">Assinar o Consultório</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="duvidas">
+  <div class="wrap">
+    <div class="center"><span class="tag">Dúvidas</span><h2 style="margin-top:14px">Perguntas frequentes</h2></div>
+    <div class="faq">
+      <details><summary>O que acontece depois dos 60 dias grátis?</summary><p>Você escolhe o plano Dentista ou Consultório e continua de onde parou: pacientes, agenda e histórico ficam todos lá. Nada é cobrado sem você escolher.</p></details>
+      <details><summary>Preciso instalar alguma coisa?</summary><p>Não. O BM-Odonto roda no navegador, no computador da clínica ou no notebook de casa.</p></details>
+      <details><summary>Meus dados ficam seguros?</summary><p>Cada clínica tem o seu próprio banco de dados, as senhas são gravadas criptografadas e cada usuário só vê o que o perfil dele permite.</p></details>
+      <details><summary>Se eu mudar de plano, perco alguma coisa?</summary><p>Não. Os pacientes, a agenda e o histórico continuam os mesmos; só aparecem (ou somem) as telas do plano.</p></details>
+      <details><summary>Como funciona a consulta por IA?</summary><p>Você escreve a pergunta em português e o sistema monta a consulta só de leitura nos dados da sua clínica. Nada é alterado, e senhas nunca entram na resposta.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="final">
+      <h2>Comece hoje, de graça.</h2>
+      <p>Cadastre a clínica em poucos minutos e marque a primeira consulta ainda hoje.</p>
+      <a class="btn btn-p" href="#cadastro" data-plano="free">Criar conta grátis →</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 BM-Odonto · BMsoft</span>
+    <span>Gestão para clínicas odontológicas</span>
+  </div>
+</footer>
+
+
+<dialog class="cad" id="cadastro" aria-labelledby="cad-titulo">
+  <div class="cad-in">
+    <button type="button" class="cad-x" data-fechar aria-label="Fechar">×</button>
+    <div id="cad-form-area">
+      <h3 id="cad-titulo">Cadastre a sua clínica</h3>
+      <div class="planos-mini" role="group" aria-label="Plano">
+        <button type="button" data-p="free">Free</button>
+        <button type="button" data-p="dentista">Dentista</button>
+        <button type="button" data-p="consultorio">Consultório</button>
+      </div>
+      <div class="plano-det" id="plano-det"></div>
+      <form id="cad-form" novalidate>
+        <label>Nome da clínica<input name="clinica" maxlength="150" required placeholder="Ex.: Clínica Sorriso"></label>
+        <label>Seu nome<input name="nome" maxlength="150" required autocomplete="name" placeholder="Nome do responsável"></label>
+        <label>E-mail (será o seu login)<input name="email" type="email" maxlength="150" required autocomplete="email" placeholder="voce@suaclinica.com.br"></label>
+        <label>Celular<input name="celular" inputmode="tel" required autocomplete="tel" placeholder="(00) 00000-0000"></label>
+        <label>Senha<input name="senha" type="password" minlength="6" required autocomplete="new-password" placeholder="Pelo menos 6 caracteres"></label>
+        <button class="btn btn-p" type="submit">Criar conta →</button>
+        <div class="cad-aviso"><span aria-hidden="true">✉</span><span>Depois de criar a conta, você receberá um e-mail de confirmação. O acesso só é liberado quando você clicar no link desse e-mail.</span></div>
+      </form>
+    </div>
+    <div class="cad-ok" id="cad-ok" hidden>
+      <div style="font-size:40px">✉</div>
+      <h3 style="padding:0">Confira o seu e-mail</h3>
+      <p>Mandamos um link de confirmação para <b id="cad-email"></b>. Clique nele para ativar a clínica; depois é só entrar com este e-mail e a senha escolhida. O link vale por 48 horas.</p>
+      <p style="font-size:13px">Não chegou? Veja a caixa de spam ou promoções.</p>
+      <p><a id="cad-dev" hidden>Desenvolvimento (SMTP não configurado): confirmar por aqui</a></p>
+    </div>
+  </div>
+</dialog>
+
+<div class="erro" id="erro" role="alert" hidden><span id="erro-txt"></span><button type="button" aria-label="Fechar aviso">×</button></div>
+
+<script>
+// API do app: em produção, odonto.bmsoft.com.br; abrindo a homepage no próprio computador, o app local (npm run dev na 3001)
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:3001' : 'https://odonto.bmsoft.com.br';
+const PLANOS = {
+  free: 'Free: 60 dias grátis, sem cartão.',
+  dentista: 'Dentista: R$ 99,90/mês, começando com 60 dias grátis.',
+  consultorio: 'Consultório: R$ 199,90/mês, começando com 60 dias grátis.',
+};
+const dlg = document.getElementById('cadastro'), form = document.getElementById('cad-form');
+let plano = 'free';
+
+function escolherPlano(p) {
+  plano = PLANOS[p] ? p : 'free';
+  document.querySelectorAll('.planos-mini button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === plano));
+  document.getElementById('plano-det').textContent = PLANOS[plano];
+}
+document.querySelectorAll('.planos-mini button').forEach(b => b.addEventListener('click', () => escolherPlano(b.dataset.p)));
+
+document.querySelectorAll('[data-plano]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  escolherPlano(a.dataset.plano);
+  if (!dlg.open) dlg.showModal();
+  // foco no primeiro campo vazio
+  ([...form.elements].find(c => c.tagName === 'INPUT' && !c.value) || form.elements[0]).focus();
+}));
+dlg.querySelector('[data-fechar]').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+// seleciona o conteúdo ao focar
+form.addEventListener('focusin', e => e.target.select?.());
+
+// celular (47) 99999-9999 conforme digita
+form.celular.addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = d.length <= 2 ? d : d.length <= 6 ? `(${d.slice(0,2)}) ${d.slice(2)}`
+    : d.length <= 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+});
+
+// aviso de erro flutuante: fecha no X ou sozinho em 10 s
+const caixaErro = document.getElementById('erro'); let tErro;
+function erro(msg) {
+  document.getElementById('erro-txt').textContent = msg;
+  caixaErro.hidden = false;
+  // com a janela aberta, o aviso vai para dentro dela para ficar na camada de cima
+  (dlg.open ? dlg : document.body).appendChild(caixaErro);
+  clearTimeout(tErro); tErro = setTimeout(() => caixaErro.hidden = true, 10000);
+}
+caixaErro.querySelector('button').addEventListener('click', () => caixaErro.hidden = true);
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const invalido = [...form.elements].find(c => c.tagName === 'INPUT' && !c.checkValidity());
+  if (invalido) {
+    invalido.focus();
+    return erro(invalido.name === 'senha' ? 'A senha precisa ter pelo menos 6 caracteres.'
+      : invalido.name === 'email' && invalido.value ? 'Informe um e-mail válido.'
+      : `Preencha o campo "${invalido.parentElement.firstChild.textContent.trim()}".`);
+  }
+  const botao = form.querySelector('[type=submit]');
+  botao.disabled = true; caixaErro.hidden = true;
+  try {
+    const dados = Object.fromEntries(new FormData(form));
+    dados.celular = dados.celular.replace(/\D/g, ''); dados.plano = plano;
+    const res = await fetch(`${API}/api/cadastro`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+    const r = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(r.error || `Falha no cadastro (HTTP ${res.status}).`);
+    document.getElementById('cad-email').textContent = r.email;
+    const dev = document.getElementById('cad-dev');
+    dev.hidden = !r.linkDev; if (r.linkDev) dev.href = r.linkDev;
+    document.getElementById('cad-form-area').hidden = true;
+    document.getElementById('cad-ok').hidden = false;
+  } catch (err) {
+    erro(err.message === 'Failed to fetch' ? 'Não foi possível falar com o servidor. Verifique a internet e tente de novo.' : err.message);
+  } finally {
+    botao.disabled = false;
+  }
+});
+escolherPlano('free');
+</script>
+
+</body>
+</html>
