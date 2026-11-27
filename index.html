@@ -170,7 +170,8 @@ dialog.cad::backdrop{background:rgba(20,22,27,.55);backdrop-filter:blur(3px)}
 .cad-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--mut);font-size:22px;cursor:pointer}
 .cad-x:hover{background:var(--bg2);color:var(--ink)}
 .cad h3{font-size:24px;font-weight:800;letter-spacing:-.02em;padding-right:30px}
-.planos-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 6px}
+.planos-rot{margin-top:16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.planos-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 6px}
 .planos-mini button{font:inherit;font-size:13px;font-weight:700;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer}
 .planos-mini button[aria-pressed="true"]{border-color:var(--teal);background:var(--tealbg);color:var(--teal2)}
 .plano-det{font-size:12.5px;color:var(--mut);min-height:18px}
@@ -187,11 +188,13 @@ dialog.cad::backdrop{background:rgba(20,22,27,.55);backdrop-filter:blur(3px)}
 .cad-ok{text-align:center;padding:8px 0}
 .cad-ok p{color:var(--mut);margin-top:10px;font-size:15px}
 .cad-ok a{color:var(--amber);font-weight:700;font-size:13px;word-break:break-all}
-.erro{position:fixed;right:16px;bottom:16px;z-index:1000;display:flex;gap:10px;align-items:flex-start;max-width:min(360px,calc(100vw - 32px));padding:12px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;font-weight:600;box-shadow:0 12px 30px -10px rgba(0,0,0,.3)}
-.erro[hidden]{display:none}
-.erro button{border:0;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+/* aviso de erro dentro do formulário, logo abaixo do campo com problema (ou acima do botão) */
+.cad input[aria-invalid="true"]{--campo-cor:#dc2626}
+.cad-erro{display:flex;gap:8px;align-items:flex-start;margin-top:-6px;padding:8px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12.5px;font-weight:600}
+.cad-erro::before{content:"!";flex:none;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#dc2626;color:#fff;font-size:11px;font-weight:800;margin-top:1px}
 :root[data-theme="dark"] .cad input{background:#2b2e38}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cad input{background:#2b2e38}}
+:root[data-theme="dark"] .cad-erro{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.35);color:#fca5a5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cad input{background:#2b2e38}:root:not([data-theme="light"]) .cad-erro{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.35);color:#fca5a5}}
 </style>
 </head>
 <body>
@@ -399,7 +402,7 @@ dialog.cad::backdrop{background:rgba(20,22,27,.55);backdrop-filter:blur(3px)}
         <a class="btn btn-s" href="#cadastro" data-plano="free">Criar conta grátis</a>
       </div>
       <div class="plano dest">
-        <h3>Dentista</h3>
+        <h3>One</h3>
         <p class="mut" style="font-size:14px">Para o consultório com gestão completa.</p>
         <div class="preco">R$ 99,90 <small>/mês</small></div>
         <ul>
@@ -410,21 +413,21 @@ dialog.cad::backdrop{background:rgba(20,22,27,.55);backdrop-filter:blur(3px)}
           <li>Esterilização e etiquetas</li>
           <li>Consultas por IA</li>
         </ul>
-        <a class="btn btn-p" href="#cadastro" data-plano="dentista">Assinar o Dentista</a>
+        <a class="btn btn-p" href="#cadastro" data-plano="one">Assinar o One</a>
       </div>
       <div class="plano">
-        <h3>Consultório</h3>
+        <h3>Multi</h3>
         <p class="mut" style="font-size:14px">Para clínicas com equipe e mais de uma unidade.</p>
         <div class="preco">R$ 199,90 <small>/mês</small></div>
         <ul>
-          <li class="sub">Tudo do Dentista, mais:</li>
+          <li class="sub">Tudo do One, mais:</li>
           <li>Vários dentistas</li>
           <li>Usuários com permissões</li>
           <li>Várias clínicas na mesma rede</li>
           <li>Cadastro de funcionários</li>
           <li>Painel por clínica</li>
         </ul>
-        <a class="btn btn-s" href="#cadastro" data-plano="consultorio">Assinar o Consultório</a>
+        <a class="btn btn-s" href="#cadastro" data-plano="multi">Assinar o Multi</a>
       </div>
     </div>
   </div>
@@ -434,7 +437,7 @@ dialog.cad::backdrop{background:rgba(20,22,27,.55);backdrop-filter:blur(3px)}
   <div class="wrap">
     <div class="center"><span class="tag">Dúvidas</span><h2 style="margin-top:14px">Perguntas frequentes</h2></div>
     <div class="faq">
-      <details><summary>O que acontece depois dos 60 dias grátis?</summary><p>Você escolhe o plano Dentista ou Consultório e continua de onde parou: pacientes, agenda e histórico ficam todos lá. Nada é cobrado sem você escolher.</p></details>
+      <details><summary>O que acontece depois dos 60 dias grátis?</summary><p>Você escolhe o plano One ou Multi e continua de onde parou: pacientes, agenda e histórico ficam todos lá. Nada é cobrado sem você escolher.</p></details>
       <details><summary>Preciso instalar alguma coisa?</summary><p>Não. O BM-Odonto roda no navegador, no computador da clínica ou no notebook de casa.</p></details>
       <details><summary>Meus dados ficam seguros?</summary><p>Cada clínica tem o seu próprio banco de dados, as senhas são gravadas criptografadas e cada usuário só vê o que o perfil dele permite.</p></details>
       <details><summary>Se eu mudar de plano, perco alguma coisa?</summary><p>Não. Os pacientes, a agenda e o histórico continuam os mesmos; só aparecem (ou somem) as telas do plano.</p></details>
@@ -467,10 +470,11 @@ dialog.cad::backdrop{background:rgba(20,22,27,.55);backdrop-filter:blur(3px)}
     <button type="button" class="cad-x" data-fechar aria-label="Fechar">×</button>
     <div id="cad-form-area">
       <h3 id="cad-titulo">Cadastre a sua clínica</h3>
-      <div class="planos-mini" role="group" aria-label="Plano">
+      <div class="planos-rot" id="planos-rot">Escolha o seu plano</div>
+      <div class="planos-mini" role="group" aria-labelledby="planos-rot">
         <button type="button" data-p="free">Free</button>
-        <button type="button" data-p="dentista">Dentista</button>
-        <button type="button" data-p="consultorio">Consultório</button>
+        <button type="button" data-p="one">One</button>
+        <button type="button" data-p="multi">Multi</button>
       </div>
       <div class="plano-det" id="plano-det"></div>
       <form id="cad-form" novalidate>
@@ -493,15 +497,15 @@ dialog.cad::backdrop{background:rgba(20,22,27,.55);backdrop-filter:blur(3px)}
   </div>
 </dialog>
 
-<div class="erro" id="erro" role="alert" hidden><span id="erro-txt"></span><button type="button" aria-label="Fechar aviso">×</button></div>
 
 <script>
-// API do app: em produção, odonto.bmsoft.com.br; abrindo a homepage no próprio computador, o app local (npm run dev na 3001)
-const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:3001' : 'https://odonto.bmsoft.com.br';
+// API do app: em produção, bmsoft-odonto.vercel.app (odonto.bmsoft.com.br é a homepage);
+// abrindo a homepage no próprio computador, o app local (npm run dev na 3001)
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:3001' : 'https://bmsoft-odonto.vercel.app';
 const PLANOS = {
-  free: 'Free: 60 dias grátis, sem cartão.',
-  dentista: 'Dentista: R$ 99,90/mês, começando com 60 dias grátis.',
-  consultorio: 'Consultório: R$ 199,90/mês, começando com 60 dias grátis.',
+  free: 'Grátis por 60 dias para um profissional, sem cartão.',
+  one: 'Uma clínica, um profissional. R$ 99,90/mês, começando com 60 dias grátis.',
+  multi: 'Uma clínica, vários profissionais. R$ 199,90/mês, começando com 60 dias grátis.',
 };
 const dlg = document.getElementById('cadastro'), form = document.getElementById('cad-form');
 let plano = 'free';
@@ -516,7 +520,7 @@ document.querySelectorAll('.planos-mini button').forEach(b => b.addEventListener
 document.querySelectorAll('[data-plano]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
   escolherPlano(a.dataset.plano);
-  if (!dlg.open) dlg.showModal();
+  if (!dlg.open) { limparErro(); dlg.showModal(); }
   // foco no primeiro campo vazio
   ([...form.elements].find(c => c.tagName === 'INPUT' && !c.value) || form.elements[0]).focus();
 }));
@@ -533,28 +537,35 @@ form.celular.addEventListener('input', e => {
     : d.length <= 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
 });
 
-// aviso de erro flutuante: fecha no X ou sozinho em 10 s
-const caixaErro = document.getElementById('erro'); let tErro;
-function erro(msg) {
-  document.getElementById('erro-txt').textContent = msg;
-  caixaErro.hidden = false;
-  // com a janela aberta, o aviso vai para dentro dela para ficar na camada de cima
-  (dlg.open ? dlg : document.body).appendChild(caixaErro);
-  clearTimeout(tErro); tErro = setTimeout(() => caixaErro.hidden = true, 10000);
+// aviso de erro dentro do formulário: embaixo do campo com problema (o campo fica com a barra vermelha);
+// sem campo (falha de rede ou do servidor), acima do botão. Some quando a pessoa corrige o campo.
+function limparErro() {
+  form.querySelector('.cad-erro')?.remove();
+  form.querySelectorAll('[aria-invalid]').forEach(c => c.removeAttribute('aria-invalid'));
 }
-caixaErro.querySelector('button').addEventListener('click', () => caixaErro.hidden = true);
+function erro(msg, campo) {
+  limparErro();
+  const aviso = Object.assign(document.createElement('div'), { className: 'cad-erro', textContent: msg });
+  aviso.setAttribute('role', 'alert');
+  if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.parentElement.after(aviso); campo.focus(); }
+  else form.querySelector('[type=submit]').before(aviso);
+}
+form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid')) limparErro(); });
+// erro devolvido pelo servidor: vai para o campo citado na mensagem
+const campoDoErro = msg => form.elements[
+  /e-mail/i.test(msg) ? 'email' : /celular/i.test(msg) ? 'celular' : /senha/i.test(msg) ? 'senha'
+  : /clínica/i.test(msg) ? 'clinica' : /seu nome/i.test(msg) ? 'nome' : ''];
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const invalido = [...form.elements].find(c => c.tagName === 'INPUT' && !c.checkValidity());
   if (invalido) {
-    invalido.focus();
     return erro(invalido.name === 'senha' ? 'A senha precisa ter pelo menos 6 caracteres.'
       : invalido.name === 'email' && invalido.value ? 'Informe um e-mail válido.'
-      : `Preencha o campo "${invalido.parentElement.firstChild.textContent.trim()}".`);
+      : `Preencha o campo "${invalido.parentElement.firstChild.textContent.trim()}".`, invalido);
   }
   const botao = form.querySelector('[type=submit]');
-  botao.disabled = true; caixaErro.hidden = true;
+  botao.disabled = true; limparErro();
   try {
     const dados = Object.fromEntries(new FormData(form));
     dados.celular = dados.celular.replace(/\D/g, ''); dados.plano = plano;
@@ -567,7 +578,8 @@ form.addEventListener('submit', async e => {
     document.getElementById('cad-form-area').hidden = true;
     document.getElementById('cad-ok').hidden = false;
   } catch (err) {
-    erro(err.message === 'Failed to fetch' ? 'Não foi possível falar com o servidor. Verifique a internet e tente de novo.' : err.message);
+    if (err.message === 'Failed to fetch') erro('Não foi possível falar com o servidor. Verifique a internet e tente de novo.');
+    else erro(err.message, campoDoErro(err.message));
   } finally {
     botao.disabled = false;
   }
